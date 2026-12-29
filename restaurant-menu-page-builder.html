@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restaurant Menu Page Builder</title><meta name="description" content="Turn a typed list of dishes into a clean HTML menu page with menu structured data. Free, runs in your browser.">
+<link rel="canonical" href="https://aiziumsystems.github.io/business-website-tools/restaurant-menu-page-builder.html"><style>*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#1b2430;background:#f5f7f4}main{max-width:760px;margin:auto;padding:28px 18px 60px}h1{font-size:1.9rem;line-height:1.2;margin:.2em 0}h2{font-size:1.25rem;margin-top:2em}label{display:block;margin:14px 0 4px;font-weight:600}input,textarea,select{width:100%;padding:10px;font:inherit;border:1px solid #9aa59d;border-radius:8px;background:#fff}textarea{min-height:130px}.c{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0}.c input{width:20px;height:20px;flex:none;margin-top:4px}button{margin-top:18px;padding:12px 20px;font:inherit;font-weight:700;border:0;border-radius:8px;background:#173d2b;color:#fff;cursor:pointer}#out{margin-top:20px;padding:16px;background:#fff;border:1px solid #cdd6cf;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.n{font-size:.9rem;color:#4b5a51}a{color:#0b5c37}</style></head>
+<body><main><p class="n"><a href="./">All tools</a></p><h1>Restaurant Menu Page Builder</h1><p>If your menu is a photo or a PDF, guests have to pinch and zoom, and dish names may be hard for search engines to read. Type the dishes once and copy a menu made of real text.</p>
+<label for="n">Restaurant or café name</label><input id="n" value="Example Café"><label for="cur">Currency code</label><input id="cur" value="USD" maxlength="3">
+<label for="m">Menu</label><p class="n">Start a section with #. Write each dish as: name | price | description</p>
+<textarea id="m" rows="9"># Breakfast
+Shakshuka | 9.50 | Two eggs in spiced tomato, with bread. Contains egg and gluten.
+Oat porridge | 6 | With dates and cinnamon.
+# Coffee
+Flat white | 4 | Double shot.</textarea><button id="b">Build the menu</button>
+<div id="out" aria-live="polite">Your result appears here.</div>
+<h2>Before you publish it</h2><ul><li>Check every price against the menu guests see at the table.</li><li>Write allergens only after the kitchen has confirmed them.</li><li>Put the page on your own website and use its address as the menu link on your Google profile.</li><li>Change the page on the same day the printed menu changes.</li></ul><p>The code describes the menu to search engines. It does not guarantee a special result or a higher position.</p>
+<p class="n">Made by the AIZIUM Systems team with AI assistance. Everything runs in your browser and nothing you type is sent to us. For help with menus, maps and reviews together, see our <a href="https://aiziumsystems.com/services/restaurant-seo/">restaurant and café SEO service</a>.</p></main>
+<script>const $=i=>document.getElementById(i),out=$('out');const lines=i=>$(i).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('b').onclick=()=>{const cur=$('cur').value.trim().toUpperCase(),secs=[],bad=[];for(const l of lines('m')){if(l[0]=='#'){secs.push({t:l.slice(1).trim(),d:[]});continue}const[a,p,...r]=l.split('|').map(x=>x.trim());if(!secs.length)secs.push({t:'Menu',d:[]});if(!p||isNaN(+p))bad.push(a);secs.at(-1).d.push({a,p,x:r.join(' | ')})}
+const ok=d=>d.p&&!isNaN(+d.p);const html=secs.map(s=>'<h2>'+esc(s.t)+'</h2>\n<ul>\n'+s.d.map(d=>'  <li><strong>'+esc(d.a)+'</strong>'+(ok(d)?' '+cur+' '+esc(d.p):'')+(d.x?'<br>'+esc(d.x):'')+'</li>').join('\n')+'\n</ul>').join('\n');
+const ld={'@context':'https://schema.org','@type':'Menu',name:$('n').value.trim()+' menu',hasMenuSection:secs.map(s=>({'@type':'MenuSection',name:s.t,hasMenuItem:s.d.map(d=>({'@type':'MenuItem',name:d.a,...(d.x&&{description:d.x}),...(ok(d)&&{offers:{'@type':'Offer',price:d.p,priceCurrency:cur}})}))}))};
+out.textContent=(bad.length?'CHECK THE PRICE FOR: '+bad.join(', ')+'\n\n':'')+'<h1>'+esc($('n').value.trim())+' menu</h1>\n'+html+'\n\n<script type="application/ld+json">\n'+JSON.stringify(ld,null,1).replace(/</g,'\\u003c')+'\n</'+'script>'};</script></body></html>
